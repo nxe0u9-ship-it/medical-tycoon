@@ -81,8 +81,8 @@ def load_festival_customers():
 # ==========================================
 
 def return_home():
-    # 홈으로 돌아와도 입력한 이름 유지
-    st.session_state.game_entered = True
+    # 처음 이름 입력 화면으로 이동
+    st.session_state.game_entered = False
     st.switch_page(home_page)
 
 
