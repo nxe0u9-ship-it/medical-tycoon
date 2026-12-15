@@ -712,7 +712,15 @@ def render_home():
     # ======================================
     # 이름 입력 첫 화면
     # ======================================
-
+    if st.session_state.game_entered:
+        st.html("""
+        <style>
+        .block-container {
+            margin-top: max(0px, calc(50dvh - 320px)) !important;
+        }
+        </style>
+        """)
+        
     if not st.session_state.game_entered:
 
         # 첫 화면에서 사이드바 숨김
