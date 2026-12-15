@@ -998,7 +998,7 @@ html, body {
             </div>
             <div class="stat timer">
                 <small>남은 시간</small>
-                <span id="time">60</span>초
+                <span id="time">50</span>초
             </div>
             <div class="stat">
                 <small>목숨</small>
