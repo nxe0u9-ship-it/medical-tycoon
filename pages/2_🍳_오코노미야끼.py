@@ -192,6 +192,7 @@ html, body {
     position: relative;
     width: 100%;
     height: 780px;
+    zoom: 0.85;
     padding: 8px 12px;
     overflow: hidden;
     border-radius: 18px;
@@ -2982,6 +2983,6 @@ if background_url:
 
 components.html(
     GAME_HTML,
-    height=800,
+    height=680,
     scrolling=False
 )
