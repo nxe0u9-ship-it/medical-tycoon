@@ -8,7 +8,7 @@ from game_unlock import is_takoyaki_cleared
 
 
 # ==========================================
-# 와글와글 포장마차 - 메인 화면
+# 와글와글 포장마차 - 메인
 # ==========================================
 
 st.set_page_config(
@@ -26,18 +26,18 @@ st.set_page_config(
 if "game_entered" not in st.session_state:
     st.session_state.game_entered = False
 
-if "okonomi_test_unlock" not in st.session_state:
-    st.session_state.okonomi_test_unlock = False
-
 if "owner_name" not in st.session_state:
     st.session_state.owner_name = ""
 
 if "stall_name" not in st.session_state:
     st.session_state.stall_name = ""
 
+if "okonomi_test_unlock" not in st.session_state:
+    st.session_state.okonomi_test_unlock = False
+
 
 # ==========================================
-# 시작 화면 손님 이미지 불러오기
+# 이미지 불러오기
 # ==========================================
 
 ROOT = Path(__file__).resolve().parent
@@ -48,18 +48,13 @@ FESTIVAL_IMAGE_DIR = (
 
 
 def load_festival_customers():
-    """
-    축제 손님 1~4번의 웃는 표정 PNG를 불러옵니다.
-    파일이 없으면 해당 이미지만 건너뜁니다.
-    """
     image_tags = []
 
     for number in range(1, 5):
-        filename = (
-            f"festival_{number:02d}_happy.png"
+        image_path = (
+            FESTIVAL_IMAGE_DIR
+            / f"festival_{number:02d}_happy.png"
         )
-
-        image_path = FESTIVAL_IMAGE_DIR / filename
 
         if not image_path.is_file():
             continue
@@ -68,15 +63,11 @@ def load_festival_customers():
             image_path.read_bytes()
         ).decode("ascii")
 
-        image_url = (
-            "data:image/png;base64," + encoded
-        )
-
         image_tags.append(
             f"""
             <img
-                src="{image_url}"
-                alt="웃는 축제 손님 {number}"
+                src="data:image/png;base64,{encoded}"
+                alt="축제 손님 {number}"
                 draggable="false"
             >
             """
@@ -86,20 +77,17 @@ def load_festival_customers():
 
 
 # ==========================================
-# 페이지 이동 함수
+# 페이지 이동
 # ==========================================
 
-def enter_game():
-    st.session_state.game_entered = True
-
-
 def return_home():
-    st.session_state.game_entered = False
+    # 홈으로 돌아와도 입력한 이름 유지
+    st.session_state.game_entered = True
     st.switch_page(home_page)
 
 
 # ==========================================
-# 공통 화면 스타일
+# 공통 스타일
 # ==========================================
 
 st.html("""
@@ -116,7 +104,7 @@ st.html("""
 
 [data-testid="stHeader"] {
     background: transparent;
-    height: 2.5rem;
+    height: 2rem;
 }
 
 [data-testid="stSidebar"] {
@@ -127,17 +115,10 @@ st.html("""
     padding-top: 1rem;
 }
 
-[data-testid="stSidebar"] [data-testid="stPageLink"] {
-    border-radius: 12px;
-}
-
-[data-testid="stSidebar"] [data-testid="stPageLink"]:hover {
-    background: #f8dfc9;
-}
-
 .block-container {
     max-width: 1200px;
-    padding-bottom: 1.5rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.5rem;
 }
 
 #MainMenu, footer {
@@ -149,7 +130,7 @@ st.html("""
 
 
 # ==========================================
-# 홈 페이지
+# 홈 화면
 # ==========================================
 
 def render_home():
@@ -157,8 +138,8 @@ def render_home():
     cleared = is_takoyaki_cleared()
 
     unlocked = (
-        cleared or
-        st.session_state.okonomi_test_unlock
+        cleared
+        or st.session_state.okonomi_test_unlock
     )
 
     owner = escape(
@@ -176,31 +157,32 @@ def render_home():
     )
 
     # ======================================
-    # 홈 화면 디자인
+    # 홈 화면 CSS
     # ======================================
 
     st.html(r"""
     <style>
 
+    /* 공통 여백 */
+
     .block-container {
-        padding-top: clamp(
-            3rem,
-            10vh,
-            6rem
-        ) !important;
+        padding-top: 0.5rem !important;
+        padding-bottom: 0.5rem !important;
     }
 
     /* =====================================
-       게임 시작 화면
+       첫 시작 화면
     ===================================== */
 
     .hero {
-        overflow: hidden;
+        width: 100%;
+        max-width: 1050px;
+        margin: 0 auto;
 
-        border: 7px solid #a85f3d;
-        border-radius: 30px;
+        padding: 10px 15px 8px;
 
-        padding: 22px 25px 28px;
+        border: 5px solid #a85f3d;
+        border-radius: 23px;
 
         text-align: center;
 
@@ -211,94 +193,97 @@ def render_home():
             #ffdc9e 100%
         );
 
-        box-shadow: 0 8px 0 #915637;
+        box-shadow: 0 5px #915637;
     }
 
     .hero-title {
         display: inline-block;
-        max-width: 100%;
 
-        margin: 10px auto 13px;
-        padding: 12px 28px;
-
-        border: 4px solid #ffe9ae;
-        border-radius: 17px;
+        margin: 0 auto 5px;
+        padding: 6px 20px;
 
         background: #a84839;
         color: #fff2ca;
 
+        border: 3px solid #ffe9ae;
+        border-radius: 13px;
+
         font-size: clamp(
-            28px,
-            3.5vw,
-            50px
+            22px,
+            2.8vw,
+            34px
         );
 
         font-weight: 900;
-        line-height: 1.3;
+        line-height: 1.2;
 
-        text-shadow: 2px 3px #6d332c;
-        box-shadow: 0 5px #74372c;
+        text-shadow: 2px 2px #6d332c;
+        box-shadow: 0 3px #74372c;
     }
 
     .hero-subtitle {
+        margin: 5px auto 7px;
+
         color: #69402d;
 
-        font-size: 19px;
+        font-size: 14px;
         font-weight: 900;
-
-        margin: 12px auto 18px;
-        line-height: 1.5;
+        line-height: 1.4;
     }
 
     /* =====================================
-       포장마차
+       포장마차 그림
     ===================================== */
 
     .stall {
-        max-width: 650px;
+        width: 75%;
+        max-width: 500px;
+
         margin: 0 auto;
 
-        border: 5px solid #965537;
-        border-radius: 21px;
+        overflow: hidden;
 
         background: #fff0ce;
 
-        overflow: hidden;
-        box-shadow: 0 7px 0 #74442e;
+        border: 4px solid #965537;
+        border-radius: 17px;
+
+        box-shadow: 0 4px #74442e;
     }
 
     .stall-roof {
-        padding: 10px;
-        font-size: 29px;
+        padding: 5px;
 
         background: repeating-linear-gradient(
             90deg,
-            #c95045 0 73px,
-            #ffe8c7 73px 146px
+            #c95045 0 55px,
+            #ffe8c7 55px 110px
         );
 
-        border-bottom: 4px solid #965537;
+        border-bottom: 3px solid #965537;
+
+        font-size: 20px;
     }
 
     .stall-food {
-        padding: 17px 10px;
+        padding: 7px 10px;
 
-        font-size: 53px;
-        letter-spacing: 8px;
+        font-size: 36px;
+        letter-spacing: 5px;
     }
 
     .stall-sign {
-        padding: 8px;
+        padding: 5px;
 
         background: #8d4b32;
         color: #fff3d6;
 
+        font-size: 12px;
         font-weight: 900;
-        font-size: 14px;
     }
 
     /* =====================================
-       웃는 축제 손님 PNG 4명
+       손님 이미지
     ===================================== */
 
     .festival-customers {
@@ -308,17 +293,15 @@ def render_home():
 
         gap: 12px;
 
-        max-width: 550px;
-        min-height: 115px;
+        max-width: 450px;
+        height: 70px;
 
-        margin: 12px auto 0;
+        margin: 7px auto 0;
     }
 
     .festival-customers img {
-        display: block;
-
-        width: min(22%, 115px);
-        height: 110px;
+        width: min(22%, 95px);
+        height: 70px;
 
         object-fit: contain;
         object-position: center bottom;
@@ -326,7 +309,7 @@ def render_home():
         user-select: none;
 
         filter: drop-shadow(
-            0 3px 3px rgba(0, 0, 0, 0.13)
+            0 2px 2px rgba(0,0,0,.15)
         );
     }
 
@@ -335,23 +318,72 @@ def render_home():
     ===================================== */
 
     .game-info {
+        margin: 5px auto 4px;
+
         text-align: center;
 
-        margin: 13px auto 10px;
-        padding: 5px;
-
-        font-size: 16px;
+        font-size: 12px;
         font-weight: 900;
 
         color: #855337;
     }
 
     /* =====================================
-       게임 시작 버튼
+       이름 입력 영역
     ===================================== */
 
-    .st-key-game_start_button button,
+    .start-section-title {
+        margin: 0 auto 4px;
+
+        text-align: center;
+
+        font-size: 16px;
+        font-weight: 900;
+
+        color: #944b31;
+    }
+
+    /* Streamlit form */
+
+    [data-testid="stForm"] {
+        padding: 10px 14px !important;
+
+        border: 3px solid #d79f72 !important;
+        border-radius: 16px !important;
+
+        background: #fff8e9 !important;
+
+        box-shadow: 0 3px #d1a07c;
+    }
+
+    [data-testid="stForm"] [data-testid="stTextInput"] {
+        margin-bottom: 0 !important;
+    }
+
+    [data-testid="stForm"] label p {
+        color: #814930 !important;
+        font-size: 13px !important;
+        font-weight: 900 !important;
+    }
+
+    [data-testid="stForm"] input {
+        min-height: 36px !important;
+
+        background: white !important;
+
+        border: 2px solid #e1b78c !important;
+        border-radius: 9px !important;
+
+        font-size: 14px !important;
+    }
+
+    /* =====================================
+       시작 버튼
+    ===================================== */
+
     [data-testid="stFormSubmitButton"] button {
+        min-height: 43px !important;
+
         background: linear-gradient(
             180deg,
             #ffb06e,
@@ -361,21 +393,29 @@ def render_home():
         color: white !important;
 
         border: 3px solid #ab542e !important;
-        border-radius: 17px !important;
+        border-radius: 13px !important;
 
-        min-height: 68px !important;
-
-        font-size: 23px !important;
+        font-size: 17px !important;
         font-weight: 900 !important;
 
-        box-shadow:
-            0 5px 0 #a05233 !important;
+        box-shadow: 0 3px #a05233 !important;
     }
 
-    .st-key-game_start_button button:hover,
     [data-testid="stFormSubmitButton"] button:hover {
         background: #f58c56 !important;
-        transform: translateY(-2px);
+        transform: translateY(-1px);
+    }
+
+    /* 경고 메시지 */
+
+    [data-testid="stAlert"] {
+        padding: 7px 12px !important;
+        border-radius: 10px !important;
+    }
+
+    [data-testid="stAlert"] p {
+        font-size: 13px !important;
+        font-weight: 800 !important;
     }
 
     /* =====================================
@@ -487,7 +527,7 @@ def render_home():
         content: "🎨";
     }
 
-    /* 게임 카드 설명 */
+    /* 카드 설명 */
 
     .st-key-card_taco button::after,
     .st-key-card_okonomi button::after,
@@ -519,7 +559,7 @@ def render_home():
             "나만의 포장마차를\A원하는 스타일로 꾸며 보세요!";
     }
 
-    /* 마우스를 올렸을 때 */
+    /* 카드에 마우스를 올렸을 때 */
 
     .st-key-card_taco button:hover,
     .st-key-card_okonomi button:not(:disabled):hover,
@@ -533,9 +573,7 @@ def render_home():
             0 10px 0 #c68b61 !important;
     }
 
-    /* =====================================
-       잠긴 오코노미야끼
-    ===================================== */
+    /* 잠긴 오코노미야끼 */
 
     .st-key-card_okonomi button:disabled {
         background: #e8e2dc !important;
@@ -561,62 +599,67 @@ def render_home():
     }
 
     /* =====================================
-       화면 높이가 낮을 때
+       높이가 낮은 화면
     ===================================== */
 
     @media (max-height: 750px) {
 
         .block-container {
-            padding-top: 2rem !important;
+            padding-top: 0.1rem !important;
         }
 
         .hero {
-            padding: 12px 15px 16px;
+            padding: 5px 10px;
         }
 
         .hero-title {
-            font-size: 32px;
-            padding: 7px 16px;
-            margin: 5px auto 9px;
+            font-size: 23px;
+            padding: 4px 12px;
         }
 
         .hero-subtitle {
-            font-size: 15px;
-            margin: 6px auto 10px;
+            margin: 3px auto;
+            font-size: 12px;
         }
 
         .stall {
-            max-width: 550px;
+            max-width: 420px;
         }
 
         .stall-roof {
-            font-size: 22px;
-            padding: 4px;
+            padding: 2px;
+            font-size: 15px;
         }
 
         .stall-food {
-            padding: 9px;
-            font-size: 40px;
+            padding: 4px;
+            font-size: 29px;
+        }
+
+        .stall-sign {
+            padding: 3px;
+            font-size: 10px;
         }
 
         .festival-customers {
-            min-height: 85px;
-            margin-top: 8px;
-            gap: 8px;
+            height: 50px;
+            margin-top: 4px;
         }
 
         .festival-customers img {
-            height: 80px;
+            height: 50px;
         }
 
         .game-info {
-            font-size: 13px;
+            margin: 2px auto;
         }
 
-        .st-key-game_start_button button,
+        [data-testid="stForm"] {
+            padding: 5px 10px !important;
+        }
+
         [data-testid="stFormSubmitButton"] button {
-            min-height: 52px !important;
-            font-size: 18px !important;
+            min-height: 36px !important;
         }
     }
 
@@ -627,40 +670,39 @@ def render_home():
     @media (max-width: 700px) {
 
         .block-container {
-            padding-left: .6rem !important;
-            padding-right: .6rem !important;
-            padding-top: 1.5rem !important;
+            padding-left: .5rem !important;
+            padding-right: .5rem !important;
         }
 
         .hero {
-            padding: 15px 8px;
-            border-width: 5px;
+            padding: 7px;
         }
 
         .hero-title {
-            font-size: 25px;
-            padding: 9px;
+            font-size: 21px;
+        }
+
+        .stall {
+            width: 90%;
         }
 
         .stall-food {
+            font-size: 29px;
             letter-spacing: 2px;
-            font-size: 35px;
         }
 
         .festival-customers {
             gap: 5px;
-            min-height: 75px;
-            margin-top: 7px;
         }
 
-        .festival-customers img {
-            height: 75px;
+        [data-testid="stForm"] {
+            padding: 7px !important;
         }
 
         .st-key-card_taco button,
         .st-key-card_okonomi button,
         .st-key-card_decorate button {
-            min-height: 195px !important;
+            min-height: 185px !important;
         }
     }
 
@@ -668,19 +710,20 @@ def render_home():
     """)
 
     # ======================================
-    # 게임 시작 전 첫 화면
+    # 이름 입력 첫 화면
     # ======================================
 
     if not st.session_state.game_entered:
 
-        # 첫 화면에서는 사이드바 숨김
+        # 첫 화면에서 사이드바 숨김
         st.html("""
         <div
             id="splash-screen-marker"
-            style="display:none;">
-        </div>
+            style="display:none;"
+        ></div>
 
         <style>
+
         body:has(#splash-screen-marker)
         [data-testid="stSidebar"],
 
@@ -691,13 +734,13 @@ def render_home():
         [data-testid="collapsedControl"] {
             display: none !important;
         }
+
         </style>
         """)
 
-        # 웃는 축제 손님 4명
         customer_markup = load_festival_customers()
 
-        # 시작 화면 전체
+        # 포장마차 그림
         st.html(f"""
         <div class="hero">
 
@@ -706,7 +749,7 @@ def render_home():
             </div>
 
             <div class="hero-subtitle">
-                손님이 몰려온다!<br>
+                손님이 몰려온다!
                 5레벨까지 살아남아라!
             </div>
 
@@ -741,39 +784,53 @@ def render_home():
             &nbsp; · &nbsp;
             🍳 2가지 요리
         </div>
+
+        <div class="start-section-title">
+            🏮 나만의 포장마차 만들기
+        </div>
         """)
 
-        left, center, right = st.columns(
-            [1, 1.5, 1]
-        )
+        # ==================================
+        # 입력칸을 한 줄에 배치
+        # ==================================
 
-        # ==================================
-        # 이름 입력 및 게임 시작
-        # 버튼을 한 번만 누르면 바로 시작
-        # ==================================
+        left, center, right = st.columns(
+            [1, 3, 1]
+        )
 
         with center:
 
             with st.form("game_start_form"):
 
-                owner_input = st.text_input(
-                    "사장님 이름",
-                    value=st.session_state.owner_name,
-                    placeholder="예: 나을",
-                    max_chars=12,
+                name_col, stall_col = st.columns(
+                    2,
+                    gap="small"
                 )
 
-                stall_input = st.text_input(
-                    "포장마차 이름",
-                    value=st.session_state.stall_name,
-                    placeholder="예: 와글와글 포장마차",
-                    max_chars=24,
-                )
+                with name_col:
+                    owner_input = st.text_input(
+                        "사장님 이름",
+                        value=st.session_state.owner_name,
+                        placeholder="예: 나을",
+                        max_chars=12,
+                    )
+
+                with stall_col:
+                    stall_input = st.text_input(
+                        "포장마차 이름",
+                        value=st.session_state.stall_name,
+                        placeholder="예: 와글와글 포장마차",
+                        max_chars=24,
+                    )
 
                 submitted = st.form_submit_button(
                     "🎮 게임 시작하기",
                     use_container_width=True,
                 )
+
+            # ==================================
+            # 입력 확인 및 경고
+            # ==================================
 
             if submitted:
 
@@ -783,37 +840,47 @@ def render_home():
                 if not owner_name or not stall_name:
 
                     st.warning(
-                        "사장님 이름과 포장마차 이름을 "
+                        "⚠️ 사장님 이름과 포장마차 이름을 "
                         "모두 입력해 주세요!"
                     )
 
                 else:
 
-                    st.session_state.owner_name = owner_name
-                    st.session_state.stall_name = stall_name
+                    st.session_state.owner_name = (
+                        owner_name
+                    )
+
+                    st.session_state.stall_name = (
+                        stall_name
+                    )
+
                     st.session_state.game_entered = True
 
+                    # 한 번만 누르면 로비 이동
                     st.rerun()
 
     # ======================================
-    # 게임 선택 로비
+    # 게임 선택 홈 화면
     # ======================================
 
     else:
 
         if st.session_state.okonomi_test_unlock:
+
             status_text = (
                 "🧪 테스트용 잠금 해제 활성화! "
                 "오코노미야끼에 바로 입장할 수 있어요."
             )
 
         elif cleared:
+
             status_text = (
                 "🎉 타코야끼 클리어! "
                 "오코노미야끼 가게가 열렸어요!"
             )
 
         else:
+
             status_text = (
                 "🔒 타코야끼 5레벨을 클리어하면 "
                 "오코노미야끼 가게가 열립니다!"
@@ -841,6 +908,7 @@ def render_home():
         )
 
         with col1:
+
             if st.button(
                 "타코야끼",
                 key="card_taco",
@@ -849,6 +917,7 @@ def render_home():
                 st.switch_page(taco_page)
 
         with col2:
+
             if st.button(
                 "오코노미야끼",
                 key="card_okonomi",
@@ -858,6 +927,7 @@ def render_home():
                 st.switch_page(okonomi_page)
 
         with col3:
+
             if st.button(
                 "배경 꾸미기",
                 key="card_decorate",
@@ -920,17 +990,35 @@ pg = st.navigation(
 
 
 # ==========================================
-# 공통 사이드바
+# 세션 초기화 시 첫 화면으로 이동
+# ==========================================
+
+# 새로고침 등으로 이름 정보가 사라졌다면
+# 게임 페이지 대신 이름 입력 화면으로 이동
+
+if (
+    not st.session_state.owner_name.strip()
+    or not st.session_state.stall_name.strip()
+):
+
+    st.session_state.game_entered = False
+
+    if pg.url_path != home_page.url_path:
+        st.switch_page(home_page)
+
+
+# ==========================================
+# 사이드바
 # ==========================================
 
 with st.sidebar:
 
-    owner = st.session_state.owner_name.strip()
-    stall = st.session_state.stall_name.strip()
+    owner_name = st.session_state.owner_name.strip()
+    stall_name = st.session_state.stall_name.strip()
 
     sidebar_name = (
-        f"{owner}의 {stall}"
-        if owner and stall
+        f"{owner_name}의 {stall_name}"
+        if owner_name and stall_name
         else "와글와글 포장마차"
     )
 
@@ -952,7 +1040,7 @@ with st.sidebar:
         use_container_width=True,
     )
 
-    # 오코노미야끼 잠금 판정
+    # 오코노미야끼 잠금 상태
     okonomi_unlocked = (
         is_takoyaki_cleared()
         or st.session_state.okonomi_test_unlock
@@ -986,31 +1074,31 @@ with st.sidebar:
     st.divider()
 
     # ======================================
-    # 오코노미야끼 테스트용 잠금 해제
+    # 테스트용 잠금 해제
     # ======================================
 
     st.toggle(
         "🧪 오코노미야끼 테스트용 잠금 해제",
         key="okonomi_test_unlock",
         help=(
-            "활성화하면 타코야끼 5레벨을 "
-            "클리어하지 않아도 오코노미야끼에 "
-            "입장할 수 있어요."
+            "타코야끼를 클리어하지 않아도 "
+            "오코노미야끼를 플레이할 수 있어요."
         ),
     )
 
     if st.session_state.okonomi_test_unlock:
-        st.caption("🟢 테스트용 잠금 해제 ON")
+        st.caption(
+            "🟢 테스트용 잠금 해제 ON"
+        )
     else:
-        st.caption("🔒 테스트용 잠금 해제 OFF")
+        st.caption(
+            "🔒 테스트용 잠금 해제 OFF"
+        )
 
 
 # ==========================================
-# 선택한 페이지 실행
+# 페이지 실행
 # ==========================================
-
-# 직접 주소로 오코노미야끼에 접근해도
-# 잠금 상태를 확인합니다.
 
 if (
     pg.url_path == okonomi_page.url_path
@@ -1027,8 +1115,7 @@ if (
     st.info(
         "사이드바에서 테스트용 잠금 해제를 "
         "활성화하거나, 타코야끼 5레벨을 "
-        "클리어하면 오코노미야끼를 "
-        "플레이할 수 있어요."
+        "클리어하면 플레이할 수 있어요."
     )
 
     st.page_link(
@@ -1037,4 +1124,5 @@ if (
     )
 
 else:
+
     pg.run()
