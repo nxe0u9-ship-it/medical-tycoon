@@ -723,7 +723,9 @@ def render_home():
         ></div>
 
         <style>
-
+body:has(#splash-screen-marker) .block-container {
+    margin-top: max(0px, calc(50dvh - 325px)) !important;
+}
         body:has(#splash-screen-marker)
         [data-testid="stSidebar"],
 
