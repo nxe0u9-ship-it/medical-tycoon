@@ -176,7 +176,7 @@ def render_home():
 
     .hero {
         width: 100%;
-        max-width: 1050px;
+        max-width: 750px;
         margin: 0 auto;
 
         padding: 10px 15px 8px;
