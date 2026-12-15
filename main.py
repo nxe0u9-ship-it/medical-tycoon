@@ -23,9 +23,11 @@ st.set_page_config(
 # 세션 초기화
 # ==========================================
 
+# 사용자가 게임에 입장했는지 여부를 저장하는 변수 초기화
 if "game_entered" not in st.session_state:
     st.session_state.game_entered = False
 
+# 페이지를 이동해도 사장님과 포장마차 이름이 유지되도록 저장
 if "owner_name" not in st.session_state:
     st.session_state.owner_name = ""
 
@@ -47,6 +49,7 @@ FESTIVAL_IMAGE_DIR = (
 )
 
 
+# 첫 화면에 표시할 축제 손님 캐릭터 이미지를 불러오는 함수
 def load_festival_customers():
     image_tags = []
 
@@ -80,6 +83,7 @@ def load_festival_customers():
 # 페이지 이동
 # ==========================================
 
+#게임 입장 상태를 초기화하여 이름 입력 화면으로 돌아가는 함수
 def return_home():
     # 처음 이름 입력 화면으로 이동
     st.session_state.game_entered = False
@@ -133,6 +137,7 @@ st.html("""
 # 홈 화면
 # ==========================================
 
+#게임 입장 여부에 따라 이름 입력 화면과 메뉴 선택 화면을 구분하여 출력하는 함수
 def render_home():
 
     cleared = is_takoyaki_cleared()
@@ -988,6 +993,7 @@ decorate_page = st.Page(
 # 페이지 이동 설정
 # ==========================================
 
+#각 페이지를 하나의 프로그램으로 연결하고 현재 실행할 페이지를 결정
 pg = st.navigation(
     [
         home_page,
