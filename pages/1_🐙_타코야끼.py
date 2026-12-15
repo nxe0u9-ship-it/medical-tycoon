@@ -186,7 +186,7 @@ html, body {
 .game {
     position: relative;
     width: 100%;
-    height: 680px;
+    height: 780px;
     padding: 8px 12px;
     overflow: hidden;
     border-radius: 18px;
@@ -2450,6 +2450,6 @@ listen_for_takoyaki_clear()
 
 components.html(
     GAME_HTML,
-    height=700,
+    height=800,
     scrolling=False
 )
